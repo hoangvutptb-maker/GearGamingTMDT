@@ -87,3 +87,7 @@ export async function placeOrder(payload) {
 export async function getOrders() {
   return request('/api/orders', { token: getStoredToken() })
 }
+
+export async function updateOrderStatus(id, status) {
+  return request(`/api/orders/${encodeURIComponent(id)}/status`, { method: 'PUT', body: JSON.stringify({ status }), token: getStoredToken() })
+}

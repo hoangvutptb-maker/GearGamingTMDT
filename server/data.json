@@ -5,7 +5,7 @@
       "fullname": "Admin Gearmax",
       "phone": "0123456789",
       "email": "admin@gearmax.com",
-      "password": "admin123",
+      "password": "scrypt$g00FzbpVwDf81tKALVKYbQ$GpwSqby233JSsdtWg5w4Y1JG4kUEFqHk25FLRLL7U8Fx3aDZlYFkYQ8Dmnr0ZqJla3bX_gI4oEl5xKopH_DIFw",
       "role": "admin"
     },
     {
@@ -15,22 +15,253 @@
       "email": "staff@gearmax.com",
       "password": "staff123",
       "role": "staff"
+    },
+    {
+      "id": "ab2a3d64-0926-432a-9757-977c400352de",
+      "fullname": "Tô Hoàng Vũ",
+      "phone": "0838353989",
+      "email": "hoangvutptb@gmail.com",
+      "password": "scrypt$_tfYo-HdZJ1Or199bj2zkw$N6NaerypkBzUfldOBJ_K0BP6arrJcqqDS1c15_EPapPXwh4KyY9t1Agql9q8nZd_M0XmB7r_1_GCLiQ8yQZc9Q",
+      "role": "customer",
+      "status": "active"
+    },
+    {
+      "id": "cf2e724e-e21e-4e69-94ea-57e9bb27a45d",
+      "email": "staff2@gearvn.com",
+      "fullname": "Nguyen Minh Duc",
+      "phone": "0860248305",
+      "role": "staff",
+      "status": "active",
+      "password": "scrypt$TopQhr4DgxCsDOwaQuMIFA$r9-2F6m-82PbVL9TstSvDZWnSoXR2QsJIe2Fxa8svXrItWlk8P-CZA2rwIA0I_n2SId48h3aBEUY8-O7R_v5Aw"
+    },
+    {
+      "id": "da1f257b-275b-42dc-bebf-f5d1fcfa0b6e",
+      "fullname": "Lê Hoàng Long",
+      "phone": "0923458989",
+      "email": "hoanglong@gmail.com",
+      "password": "scrypt$hLWj8BRpGTHyKgJJ9k7Vjw$qjeO-cTsOzOV6igFGgt_QSQm2jiAkzPKpEdc6f_iax16eEUya8ZnZ8n9zGAH29XNgDqIdTtFXo9Ufl5xnNpuSw",
+      "role": "customer",
+      "status": "active"
     }
   ],
   "sessions": [
     {
-      "token": "936b74b4-2ac3-484e-9c00-ebee8ad45936",
-      "userId": "admin-1",
-      "createdAt": "2026-07-09T02:12:27.790Z"
+      "token": "8d8cf1d3-29c6-4310-a105-97095b47e73d",
+      "userId": "staff-1",
+      "createdAt": "2026-07-22T12:01:50.854Z"
     },
     {
-      "token": "3da2b7fe-a6c2-41a1-860c-b5692552435b",
-      "userId": "staff-1",
-      "createdAt": "2026-07-09T02:13:22.409Z"
+      "token": "1369bbb5-7ff9-4adb-af84-1dff37583817",
+      "userId": "cf2e724e-e21e-4e69-94ea-57e9bb27a45d",
+      "createdAt": "2026-07-22T14:57:54.078Z"
+    },
+    {
+      "token": "5edbcc56-428e-4fbd-8fd2-ed40c1d80fb3",
+      "userId": "da1f257b-275b-42dc-bebf-f5d1fcfa0b6e",
+      "createdAt": "2026-07-23T00:51:14.884Z"
+    },
+    {
+      "token": "5fd261b1-2a8e-4008-bf38-1c905076eff5",
+      "userId": "ab2a3d64-0926-432a-9757-977c400352de",
+      "createdAt": "2026-07-23T00:51:47.625Z"
+    },
+    {
+      "token": "a553ebdf-6c9c-4816-8bdf-e44788b300e0",
+      "userId": "admin-1",
+      "createdAt": "2026-07-23T00:55:33.103Z"
     }
   ],
-  "carts": [],
-  "orders": [],
+  "carts": [
+    {
+      "userId": "ab2a3d64-0926-432a-9757-977c400352de",
+      "items": [
+        {
+          "productId": 7,
+          "quantity": 1
+        }
+      ]
+    }
+  ],
+  "orders": [
+    {
+      "id": "4ea64ba5-dbff-45bd-a94c-b1da67a3e339",
+      "userId": "ab2a3d64-0926-432a-9757-977c400352de",
+      "fullname": "Vũ Hoàng",
+      "phone": "0838353989",
+      "address": "Tổ 16 P. Mộ Lao",
+      "paymentMethod": "cod",
+      "items": [
+        {
+          "id": 2,
+          "name": "Bàn phím cơ AKKO 5075B Plus Blue Ocean",
+          "price": "1.690.000đ",
+          "oldPrice": "2.190.000đ",
+          "sale": "-23%",
+          "image": "https://images.unsplash.com/photo-1618384887929-16ec33fab9ef?auto=format&fit=crop&w=900&q=88",
+          "quantity": 1
+        },
+        {
+          "id": 4,
+          "name": "Tai nghe HyperX Cloud III Wireless",
+          "price": "2.890.000đ",
+          "oldPrice": "3.590.000đ",
+          "sale": "-19%",
+          "image": "https://images.unsplash.com/photo-1618366712010-f4ae9c647dcb?auto=format&fit=crop&w=900&q=88",
+          "quantity": 1
+        },
+        {
+          "id": 1,
+          "name": "Màn hình ViewSonic VX2528 25\" IPS 180Hz",
+          "price": "2.590.000đ",
+          "oldPrice": "3.790.000đ",
+          "sale": "-32%",
+          "image": "https://images.unsplash.com/photo-1527443224154-c4a3942d3acf?auto=format&fit=crop&w=900&q=88",
+          "quantity": 1
+        }
+      ],
+      "total": 7170000,
+      "createdAt": "2026-07-21T14:27:54.075Z",
+      "status": "pending"
+    },
+    {
+      "id": "3aa02f66-4382-4c8b-957f-033ae59bcd52",
+      "userId": "guest",
+      "fullname": "Vũ Hoàng",
+      "phone": "0838353989",
+      "address": "Tổ 16 P. Mộ Lao",
+      "paymentMethod": "bank",
+      "items": [
+        {
+          "id": 3,
+          "name": "Laptop Chuột Logitech G Pro X Superlight 2",
+          "price": "3.190.000đ",
+          "oldPrice": "3.990.000đ",
+          "sale": "-20%",
+          "image": "https://images.unsplash.com/photo-1629429407759-01cd3d7cfb38?auto=format&fit=crop&w=900&q=88",
+          "quantity": 1
+        },
+        {
+          "id": 4,
+          "name": "Laptop Tai nghe HyperX Cloud III Wireless",
+          "price": "2.890.000đ",
+          "oldPrice": "3.590.000đ",
+          "sale": "-19%",
+          "image": "https://images.unsplash.com/photo-1618366712010-f4ae9c647dcb?auto=format&fit=crop&w=900&q=88",
+          "quantity": 1
+        }
+      ],
+      "total": 6080000,
+      "createdAt": "2026-07-21T14:46:43.979Z",
+      "status": "pending"
+    },
+    {
+      "id": "ba139d6b-36c8-44ef-93be-75bf3d2cb38d",
+      "userId": "ab2a3d64-0926-432a-9757-977c400352de",
+      "fullname": "Vũ Hoàng",
+      "phone": "0838353989",
+      "address": "Tổ 16 P. Mộ Lao",
+      "paymentMethod": "cod",
+      "items": [
+        {
+          "id": 3,
+          "name": "Chuột Logitech G Pro X Superlight 2",
+          "price": "3.190.000đ",
+          "oldPrice": "3.990.000đ",
+          "sale": "-20%",
+          "image": "https://images.unsplash.com/photo-1629429407759-01cd3d7cfb38?auto=format&fit=crop&w=900&q=88",
+          "quantity": 1
+        },
+        {
+          "id": 2,
+          "name": "Bàn phím cơ AKKO 5075B Plus Blue Ocean",
+          "price": "1.690.000đ",
+          "oldPrice": "2.190.000đ",
+          "sale": "-23%",
+          "image": "https://images.unsplash.com/photo-1618384887929-16ec33fab9ef?auto=format&fit=crop&w=900&q=88",
+          "quantity": 1
+        }
+      ],
+      "total": 4880000,
+      "createdAt": "2026-07-22T03:32:21.182Z",
+      "status": "pending"
+    },
+    {
+      "id": "fb0d2368-d185-4f8d-a8b6-ab4b6ca744ac",
+      "userId": "ab2a3d64-0926-432a-9757-977c400352de",
+      "fullname": "Vũ Thu Thảo",
+      "phone": "0837879555",
+      "address": "Hà Nội 123",
+      "paymentMethod": "cod",
+      "items": [
+        {
+          "id": 1,
+          "name": "Màn hình ViewSonic VX2528 25\" IPS 180Hz",
+          "price": "2.590.000đ",
+          "oldPrice": "3.790.000đ",
+          "sale": "-32%",
+          "image": "https://images.unsplash.com/photo-1527443224154-c4a3942d3acf?auto=format&fit=crop&w=900&q=88",
+          "quantity": 1
+        },
+        {
+          "id": 2,
+          "name": "Bàn phím cơ AKKO 5075B Plus Blue Ocean",
+          "price": "1.690.000đ",
+          "oldPrice": "2.190.000đ",
+          "sale": "-23%",
+          "image": "https://images.unsplash.com/photo-1618384887929-16ec33fab9ef?auto=format&fit=crop&w=900&q=88",
+          "quantity": 1
+        },
+        {
+          "id": 3,
+          "name": "Chuột Logitech G Pro X Superlight 2",
+          "price": "3.190.000đ",
+          "oldPrice": "3.990.000đ",
+          "sale": "-20%",
+          "image": "https://images.unsplash.com/photo-1629429407759-01cd3d7cfb38?auto=format&fit=crop&w=900&q=88",
+          "quantity": 1
+        },
+        {
+          "id": 4,
+          "name": "Tai nghe HyperX Cloud III Wireless",
+          "price": "2.890.000đ",
+          "oldPrice": "3.590.000đ",
+          "sale": "-19%",
+          "image": "https://images.unsplash.com/photo-1618366712010-f4ae9c647dcb?auto=format&fit=crop&w=900&q=88",
+          "quantity": 1
+        }
+      ],
+      "total": 10360000,
+      "createdAt": "2026-07-22T12:11:44.974Z",
+      "status": "pending"
+    },
+    {
+      "id": "a1767ca5-ccf6-4710-9b25-85a963c760cd",
+      "userId": "da1f257b-275b-42dc-bebf-f5d1fcfa0b6e",
+      "fullname": "Vũ Hoàng",
+      "phone": "0838353989",
+      "address": "Tổ 16 P. Mộ Lao",
+      "paymentMethod": "cod",
+      "items": [
+        {
+          "productId": 1,
+          "name": "Màn hình ViewSonic VX2528 25\" IPS 180Hz",
+          "price": "2.590.000đ",
+          "quantity": 1,
+          "subtotal": 2590000
+        },
+        {
+          "productId": 7,
+          "name": "Macbook Pro M5 NewSeal 99%",
+          "price": "120.000.000đ",
+          "quantity": 1,
+          "subtotal": 120000000
+        }
+      ],
+      "total": 122590000,
+      "createdAt": "2026-07-23T00:51:28.616Z",
+      "status": "pending"
+    }
+  ],
   "products": [
     {
       "id": 1,
@@ -39,7 +270,7 @@
       "oldPrice": "3.790.000đ",
       "sale": "-32%",
       "image": "https://images.unsplash.com/photo-1527443224154-c4a3942d3acf?auto=format&fit=crop&w=900&q=88",
-      "stock": 10
+      "stock": 9
     },
     {
       "id": 2,
@@ -67,6 +298,226 @@
       "sale": "-19%",
       "image": "https://images.unsplash.com/photo-1618366712010-f4ae9c647dcb?auto=format&fit=crop&w=900&q=88",
       "stock": 10
+    },
+    {
+      "id": 6,
+      "name": "Tai nghe không dây Logitech Aurora G735 Lightspeed Bluetooth",
+      "category": "Tai nghe",
+      "price": "3.990.000đ",
+      "stock": 9,
+      "status": "active",
+      "image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRqFzQsLwl_6NLTpxln7XK2wfBNzVCGJyNwPX5P12a2FA&s=10",
+      "specs": {}
+    },
+    {
+      "id": 7,
+      "name": "Macbook Pro M5 NewSeal 99%",
+      "category": "Laptop Gaming",
+      "price": "120.000.000đ",
+      "stock": 0,
+      "status": "active",
+      "image": "https://store.storeimages.cdn-apple.com/1/as-images.apple.com/is/mac-macbook-pro-size-select-202601-14inch_FMT_WHH?wid=690&hei=720&fmt=p-jpg&qlt=80&.v=aXlkdGF0T0RUUVdDckNLaUc0OEE0NGNlZWUwMTIzdTlRMENjTTRINjJoQ3VCQkdDcmg3MFA3SXVQK1lrU1h1QjA4VVhrakdBdzU2bHF2VEZpM1BtZ2laSE1Qa0haZTFvMWVJTkxjaWwxSnhUazZtRnRnbk9jMzZnQjIrRW1DVlJZVm5pREdxYWdaQzlweURqdXRkUVlB&traceId=1",
+      "specs": {}
+    },
+    {
+      "id": 8,
+      "name": "ASUS ROG Strix G16 RTX 5070",
+      "category": "Laptop Gaming",
+      "price": "58.900.000đ",
+      "stock": 8,
+      "status": "active",
+      "image": "https://images.unsplash.com/photo-1517336714739-489689fd1ca8",
+      "specs": {}
+    },
+    {
+      "id": 9,
+      "name": "Lenovo Legion Pro 7i Gen 10",
+      "category": "Laptop Gaming",
+      "price": "65.900.000đ",
+      "stock": 6,
+      "status": "active",
+      "image": "https://images.unsplash.com/photo-1496181133206-80ce9b88a853",
+      "specs": {}
+    },
+    {
+      "id": 10,
+      "name": "MSI Raider GE78 HX",
+      "category": "Laptop Gaming",
+      "price": "72.500.000đ",
+      "stock": 5,
+      "status": "active",
+      "image": "https://images.unsplash.com/photo-1525547719571-a2d4ac8945e2",
+      "specs": {}
+    },
+    {
+      "id": 11,
+      "name": "Acer Predator Helios Neo 16",
+      "category": "Laptop Gaming",
+      "price": "39.990.000đ",
+      "stock": 10,
+      "status": "active",
+      "image": "https://images.unsplash.com/photo-1518770660439-4636190af475",
+      "specs": {}
+    },
+    {
+      "id": 12,
+      "name": "Dell Alienware m18 R3",
+      "category": "Laptop Gaming",
+      "price": "81.900.000đ",
+      "stock": 3,
+      "status": "active",
+      "image": "https://images.unsplash.com/photo-1515879218367-8466d910aaa4",
+      "specs": {}
+    },
+    {
+      "id": 13,
+      "name": "HP Omen 17 RTX 5080",
+      "category": "Laptop Gaming",
+      "price": "63.500.000đ",
+      "stock": 7,
+      "status": "active",
+      "image": "https://images.unsplash.com/photo-1498050108023-c5249f4df085",
+      "specs": {}
+    },
+    {
+      "id": 14,
+      "name": "Gigabyte Aorus 17X",
+      "category": "Laptop Gaming",
+      "price": "69.900.000đ",
+      "stock": 5,
+      "status": "active",
+      "image": "https://images.unsplash.com/photo-1517430816045-df4b7de11d1d",
+      "specs": {}
+    },
+    {
+      "id": 15,
+      "name": "Razer Blade 16 OLED",
+      "category": "Laptop Gaming",
+      "price": "89.900.000đ",
+      "stock": 2,
+      "status": "active",
+      "image": "https://images.unsplash.com/photo-1516321318423-f06f85e504b3",
+      "specs": {}
+    },
+    {
+      "id": 16,
+      "name": "ASUS TUF Gaming F15",
+      "category": "Laptop Gaming",
+      "price": "29.900.000đ",
+      "stock": 12,
+      "status": "active",
+      "image": "https://images.unsplash.com/photo-1517694712202-14dd9538aa97",
+      "specs": {}
+    },
+    {
+      "id": 17,
+      "name": "Lenovo LOQ 15",
+      "category": "Laptop Gaming",
+      "price": "24.500.000đ",
+      "stock": 15,
+      "status": "active",
+      "image": "https://images.unsplash.com/photo-1509395176047-4a66953fd231",
+      "specs": {}
+    },
+    {
+      "id": 18,
+      "name": "Dell G16 Gaming",
+      "category": "Laptop Gaming",
+      "price": "34.900.000đ",
+      "stock": 9,
+      "status": "active",
+      "image": "https://images.unsplash.com/photo-1516321497487-e288fb19713f",
+      "specs": {}
+    },
+    {
+      "id": 19,
+      "name": "MSI Katana 17",
+      "category": "Laptop Gaming",
+      "price": "31.900.000đ",
+      "stock": 8,
+      "status": "active",
+      "image": "https://images.unsplash.com/photo-1496171367470-9ed9a91ea931",
+      "specs": {}
+    },
+    {
+      "id": 20,
+      "name": "Acer Nitro V 16",
+      "category": "Laptop Gaming",
+      "price": "26.900.000đ",
+      "stock": 11,
+      "status": "active",
+      "image": "https://images.unsplash.com/photo-1484788984921-03950022c9ef",
+      "specs": {}
+    },
+    {
+      "id": 21,
+      "name": "MacBook Air M5 15-inch",
+      "category": "Laptop",
+      "price": "42.990.000đ",
+      "stock": 10,
+      "status": "active",
+      "image": "https://images.unsplash.com/photo-1511707171634-5f897ff02aa9",
+      "specs": {}
+    },
+    {
+      "id": 22,
+      "name": "MacBook Pro M5 Max 16-inch",
+      "category": "Laptop",
+      "price": "98.900.000đ",
+      "stock": 4,
+      "status": "active",
+      "image": "https://images.unsplash.com/photo-1496181133206-80ce9b88a853",
+      "specs": {}
+    },
+    {
+      "id": 23,
+      "name": "LG UltraGear 27GS95QE OLED",
+      "category": "Màn Hình",
+      "price": "21.900.000đ",
+      "stock": 8,
+      "status": "active",
+      "image": "https://images.unsplash.com/photo-1527443154391-507e9dc6c5cc",
+      "specs": {}
+    },
+    {
+      "id": 24,
+      "name": "Samsung Odyssey G8 OLED",
+      "category": "Màn Hình",
+      "price": "28.500.000đ",
+      "stock": 6,
+      "status": "active",
+      "image": "https://images.unsplash.com/photo-1527443224154-c4a3942d3acf",
+      "specs": {}
+    },
+    {
+      "id": 25,
+      "name": "ViewSonic XG2431",
+      "category": "Màn Hình",
+      "price": "8.990.000đ",
+      "stock": 14,
+      "status": "active",
+      "image": "https://images.unsplash.com/photo-1587829741301-dc798b83add3",
+      "specs": {}
+    },
+    {
+      "id": 26,
+      "name": "Logitech G Pro X Superlight 2",
+      "category": "Chuột",
+      "price": "3.990.000đ",
+      "stock": 30,
+      "status": "active",
+      "image": "https://images.unsplash.com/photo-1527814050087-3793815479db",
+      "specs": {}
+    },
+    {
+      "id": 27,
+      "name": "SteelSeries Apex Pro TKL Wireless",
+      "category": "Bàn Phím",
+      "price": "6.290.000đ",
+      "stock": 18,
+      "status": "active",
+      "image": "https://images.unsplash.com/photo-1511467687858-23d96c32e4ae",
+      "specs": {}
     }
   ]
 }

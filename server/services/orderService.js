@@ -1,6 +1,9 @@
 import { randomUUID } from 'node:crypto'
 import { loadDb, saveDb } from '../database.js'
 import { getTrimmedString, parseProductPrice } from '../utils/validators.js'
+import { isOrderStatus, ORDER_STATUSES } from '../utils/orderStatus.js'
+
+export const orderStatuses = ORDER_STATUSES
 
 function createOrderLines(cartItems, products) {
   if (!Array.isArray(cartItems) || cartItems.length === 0) return { message: 'Giỏ hàng đang trống.' }
@@ -48,5 +51,18 @@ export async function createOrder(user, body) {
 export async function getOrders(user) {
   const data = await loadDb()
   const manager = user.role === 'admin' || user.role === 'staff'
-  return manager ? data.orders : data.orders.filter((entry) => entry.userId === user.id)
+  const orders = manager ? data.orders : data.orders.filter((entry) => entry.userId === user.id)
+  const emailsByUserId = new Map(data.users.map((entry) => [entry.id, entry.email || '']))
+  return orders.map((order) => ({ ...order, email: order.email || emailsByUserId.get(order.userId) || '' }))
+}
+
+export async function updateOrderStatus(id, status) {
+  if (!isOrderStatus(status)) return { status: 400, payload: { message: 'Trạng thái đơn hàng không hợp lệ.' } }
+  const data = await loadDb()
+  const orderIndex = data.orders.findIndex((order) => order.id === id)
+  if (orderIndex === -1) return { status: 404, payload: { message: 'Không tìm thấy đơn hàng.' } }
+  const order = { ...data.orders[orderIndex], status }
+  data.orders[orderIndex] = order
+  await saveDb(data)
+  return { status: 200, payload: { order } }
 }

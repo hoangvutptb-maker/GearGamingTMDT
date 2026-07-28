@@ -10,7 +10,7 @@ import ManageAccounts from './ManageAccounts'
  * AdminLayout - Khung bố cục chính của Admin Dashboard
  * Quản lý tab hiện tại và render nội dung tương ứng
  */
-export default function AdminLayout({ currentUser, onLogout }) {
+export default function AdminLayout({ currentUser, onLogout, onProductsChanged }) {
   const initialTab = currentUser?.role === 'staff' ? 'products' : 'dashboard'
   const [activeTab, setActiveTab] = useState(initialTab)
   const visibleTab = currentUser?.role === 'staff' && activeTab === 'dashboard'
@@ -23,7 +23,7 @@ export default function AdminLayout({ currentUser, onLogout }) {
       case 'dashboard':
         return <AdminDashboard />
       case 'products':
-        return <ManageProducts />
+        return <ManageProducts onProductsChanged={onProductsChanged} />
       case 'orders':
         return <ManageOrders />
       case 'accounts':

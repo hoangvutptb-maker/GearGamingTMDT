@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { Plus, Edit, Eye, EyeOff, Trash, X } from 'lucide-react'
 import { createProduct, deleteProduct, getProducts, updateProduct } from './lib/api'
 
@@ -17,7 +17,7 @@ function normalizeProduct(product) {
 /**
  * ManageProducts - Trang quản lý sản phẩm CRUD qua API.
  */
-export default function ManageProducts() {
+export default function ManageProducts({ onProductsChanged }) {
   const [products, setProducts] = useState([])
   const [showForm, setShowForm] = useState(false)
   const [editingId, setEditingId] = useState(null)
@@ -31,11 +31,24 @@ export default function ManageProducts() {
     specs: { cpu: '', gpu: '', ram: '' },
   })
 
-  useEffect(() => {
-    getProducts()
-      .then((items) => setProducts(items.map(normalizeProduct)))
-      .catch((error) => alert(error.message))
+  const loadProducts = useCallback(async () => {
+    try {
+      const items = await getProducts()
+      setProducts(items.map(normalizeProduct))
+      return items
+    } catch (error) {
+      alert(error.message)
+    }
   }, [])
+
+  useEffect(() => {
+    void Promise.resolve().then(loadProducts)
+    window.addEventListener('focus', loadProducts)
+
+    return () => {
+      window.removeEventListener('focus', loadProducts)
+    }
+  }, [loadProducts])
 
   const handleAddProduct = () => {
     setEditingId(null)
@@ -70,16 +83,13 @@ export default function ManageProducts() {
 
     try {
       if (editingId !== null) {
-        const response = await updateProduct(editingId, formData)
-        const updatedProduct = normalizeProduct(response.product)
-        setProducts((current) => current.map((product) => (
-          product.id === editingId ? updatedProduct : product
-        )))
+        await updateProduct(editingId, formData)
       } else {
-        const response = await createProduct(formData)
-        setProducts((current) => [...current, normalizeProduct(response.product)])
+        await createProduct(formData)
       }
 
+      const items = await loadProducts()
+      if (Array.isArray(items)) onProductsChanged?.(items)
       setShowForm(false)
     } catch (error) {
       alert(error.message)
@@ -88,14 +98,12 @@ export default function ManageProducts() {
 
   const handleToggleStatus = async (product) => {
     try {
-      const response = await updateProduct(product.id, {
+      await updateProduct(product.id, {
         ...product,
         status: product.status === 'active' ? 'hidden' : 'active',
       })
-      const updatedProduct = normalizeProduct(response.product)
-      setProducts((current) => current.map((item) => (
-        item.id === product.id ? updatedProduct : item
-      )))
+      const items = await loadProducts()
+      if (Array.isArray(items)) onProductsChanged?.(items)
     } catch (error) {
       alert(error.message)
     }
@@ -104,7 +112,8 @@ export default function ManageProducts() {
   const handleDeleteProduct = async (id) => {
     try {
       await deleteProduct(id)
-      setProducts((current) => current.filter((product) => product.id !== id))
+      const items = await loadProducts()
+      if (Array.isArray(items)) onProductsChanged?.(items)
     } catch (error) {
       alert(error.message)
     }

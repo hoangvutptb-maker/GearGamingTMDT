@@ -32,7 +32,7 @@ async function ensureDb() {
 }
 
 export async function loadDb() {
-  if (!dbCache) dbCache = await ensureDb()
+  dbCache = await ensureDb()
   return validateDatabase(dbCache)
 }
 

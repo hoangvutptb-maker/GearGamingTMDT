@@ -130,65 +130,6 @@ const tiles = [
   },
 ]
 
-const fallbackProducts = [
-  {
-    id: 1,
-    name: 'Màn hình ViewSonic VX2528 25" IPS 180Hz',
-    price: '2.590.000đ',
-    oldPrice: '3.790.000đ',
-    sale: '-32%',
-    image: onlineImages.monitor,
-    featured: true,
-    isNew: false,
-    category: 'Màn hình',
-    description: 'Màn hình 180Hz, màu sắc rực rỡ và phản hồi siêu nhanh cho trò chơi và đồ họa.',
-    highlights: ['180Hz', 'IPS', 'Giao hàng nhanh'],
-    specs: ['Tần số quét 180Hz', 'Độ phân giải 1920x1080', 'Kết nối HDMI/DisplayPort'],
-  },
-  {
-    id: 2,
-    name: 'Bàn phím cơ AKKO 5075B Plus Blue Ocean',
-    price: '1.690.000đ',
-    oldPrice: '2.190.000đ',
-    sale: '-23%',
-    image: onlineImages.keyboard,
-    featured: true,
-    isNew: true,
-    category: 'Bàn phím',
-    description: 'Bàn phím cơ hot-swappable, switch bền bỉ và thiết kế tông xanh hiện đại.',
-    highlights: ['Hot swap', 'Switch xanh', 'LED RGB'],
-    specs: ['Layout 75%', 'Kết nối USB-C', 'Đèn RGB tùy chỉnh'],
-  },
-  {
-    id: 3,
-    name: 'Chuột Logitech G Pro X Superlight 2',
-    price: '3.190.000đ',
-    oldPrice: '3.990.000đ',
-    sale: '-20%',
-    image: onlineImages.mouse,
-    featured: false,
-    isNew: true,
-    category: 'Chuột',
-    description: 'Chuột siêu nhẹ, chính xác và phù hợp cho cả game FPS và làm việc.',
-    highlights: ['Siêu nhẹ', 'Độ chính xác cao', 'Pin lâu'],
-    specs: ['Trọng lượng 60g', 'Sensor HERO 2', 'Kết nối Lightspeed'],
-  },
-  {
-    id: 4,
-    name: 'Tai nghe HyperX Cloud III Wireless',
-    price: '2.890.000đ',
-    oldPrice: '3.590.000đ',
-    sale: '-19%',
-    image: onlineImages.headset,
-    featured: true,
-    isNew: false,
-    category: 'Tai nghe',
-    description: 'Tai nghe không dây với âm thanh rộng, đệm mềm và trải nghiệm trò chuyện mượt.',
-    highlights: ['Wireless', 'Âm thanh 3D', 'Đệm bọc da'],
-    specs: ['Thời lượng pin 40h', 'Kết nối 2.4GHz', 'Mic giảm ồn'],
-  },
-]
-
 function Header({ cartCount, currentUser, searchValue, onSearchChange, onHome, onOpenAuth, onLogout, onOpenCart, onOpenWishlist, wishlistCount, onSearchSubmit }) {
   return (
     <header className="gvn-header">
@@ -815,6 +756,12 @@ function normalizeText(value) {
     .replace(/\s+/g, ' ')
 }
 
+function getProductTextValues(value) {
+  if (Array.isArray(value)) return value
+  if (value && typeof value === 'object') return Object.values(value)
+  return []
+}
+
 const searchAliases = {
   bp: 'ban phim',
   ck: 'chuot',
@@ -835,12 +782,13 @@ function matchesProductSearch(product, searchValue) {
     return true
   }
 
+  const productData = product && typeof product === 'object' ? product : {}
   const haystack = normalizeText([
-    product.name,
-    product.category,
-    product.description,
-    ...(product.highlights || []),
-    ...(product.specs || []),
+    productData.name,
+    productData.category,
+    productData.description,
+    ...getProductTextValues(productData.highlights),
+    ...getProductTextValues(productData.specs),
   ].join(' '))
   const expandedQuery = searchAliases[query] || query
 
@@ -873,7 +821,7 @@ function ProductDetailPage({ product, wishlistItems, onBack, onAddToCart, onTogg
             <del>{product.oldPrice}</del>
           </div>
           <div className="detail-spec-list">
-            {(product.highlights || []).map((item) => (
+            {getProductTextValues(product.highlights).map((item) => (
               <div key={item} className="detail-spec-item">
                 <Sparkles size={14} />
                 <span>{item}</span>
@@ -893,7 +841,7 @@ function ProductDetailPage({ product, wishlistItems, onBack, onAddToCart, onTogg
         <div className="detail-card">
           <h3>Thông số nổi bật</h3>
           <ul>
-            {(product.specs || []).map((item) => <li key={item}>{item}</li>)}
+            {getProductTextValues(product.specs).map((item) => <li key={item}>{item}</li>)}
           </ul>
         </div>
         <div className="detail-card">
@@ -1197,7 +1145,7 @@ function App() {
   const [isCartOpen, setIsCartOpen] = useState(false)
   const [cartItems, setCartItems] = useState([])
   const [currentUser, setCurrentUser] = useState(null)
-  const [products, setProducts] = useState(fallbackProducts)
+  const [products, setProducts] = useState([])
   const [searchValue, setSearchValue] = useState('')
   const [searchQuery, setSearchQuery] = useState('')
 
@@ -1274,13 +1222,25 @@ function App() {
   }, [])
 
   useEffect(() => {
-    getProducts().then((items) => {
-      if (items?.length) {
-        setProducts(items)
-      }
-    }).catch(() => {
-      setProducts(fallbackProducts)
-    })
+    let isCurrent = true
+
+    const loadProducts = () => {
+      getProducts()
+        .then((items) => {
+          if (isCurrent) setProducts(items)
+        })
+        .catch(() => {
+          if (isCurrent) setProducts([])
+        })
+    }
+
+    loadProducts()
+    window.addEventListener('focus', loadProducts)
+
+    return () => {
+      isCurrent = false
+      window.removeEventListener('focus', loadProducts)
+    }
   }, [])
 
   useEffect(() => {
@@ -1603,7 +1563,7 @@ function App() {
   if (currentUser?.role === 'admin' || currentUser?.role === 'staff') {
     return (
       <ProtectedRoute currentUser={currentUser}>
-        <AdminLayout currentUser={currentUser} onLogout={handleLogout} />
+        <AdminLayout currentUser={currentUser} onLogout={handleLogout} onProductsChanged={setProducts} />
       </ProtectedRoute>
     )
   }

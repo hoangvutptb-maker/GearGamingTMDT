@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { Plus, Lock, Unlock, X } from 'lucide-react'
 import { createAccount, getAccounts, updateAccount } from './lib/api'
 
@@ -7,11 +7,22 @@ export default function AccountManagement() {
   const [showForm, setShowForm] = useState(false)
   const [formData, setFormData] = useState({ fullname: '', phone: '', email: '', password: '' })
 
-  useEffect(() => {
-    getAccounts()
-      .then(setAccounts)
-      .catch((error) => alert(error.message))
+  const loadAccounts = useCallback(async () => {
+    try {
+      setAccounts(await getAccounts())
+    } catch (error) {
+      alert(error.message)
+    }
   }, [])
+
+  useEffect(() => {
+    void Promise.resolve().then(loadAccounts)
+    window.addEventListener('focus', loadAccounts)
+
+    return () => {
+      window.removeEventListener('focus', loadAccounts)
+    }
+  }, [loadAccounts])
 
   const handleAddStaff = () => {
     setFormData({ fullname: '', phone: '', email: '', password: '' })
@@ -27,8 +38,8 @@ export default function AccountManagement() {
     event.preventDefault()
 
     try {
-      const response = await createAccount({ ...formData, role: 'staff' })
-      setAccounts((current) => [...current, response.account])
+      await createAccount({ ...formData, role: 'staff' })
+      await loadAccounts()
       setShowForm(false)
     } catch (error) {
       alert(error.message)
@@ -37,12 +48,10 @@ export default function AccountManagement() {
 
   const toggleAccountStatus = async (account) => {
     try {
-      const response = await updateAccount(account.id, {
+      await updateAccount(account.id, {
         status: account.status === 'active' ? 'locked' : 'active',
       })
-      setAccounts((current) => current.map((item) => (
-        item.id === account.id ? response.account : item
-      )))
+      await loadAccounts()
     } catch (error) {
       alert(error.message)
     }

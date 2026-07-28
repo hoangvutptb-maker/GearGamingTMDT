@@ -1,8 +1,8 @@
 import { loadDb } from '../database.js'
 import { parseProductPrice, parseProductStock } from '../utils/validators.js'
+import { ORDER_STATUSES } from '../utils/orderStatus.js'
 
-const statuses = ['pending', 'processing', 'completed', 'cancelled']
-const getSafeOrderStatus = (value) => statuses.includes(value) ? value : 'pending'
+const getSafeOrderStatus = (value) => ORDER_STATUSES.includes(value) ? value : 'pending'
 const getOrderTimestamp = (order) => { const value = Date.parse(order?.createdAt); return Number.isNaN(value) ? 0 : value }
 const getStartOfDay = (date) => new Date(date.getFullYear(), date.getMonth(), date.getDate())
 
@@ -34,7 +34,7 @@ export async function getDashboard(now = new Date()) {
   const startOfWeek = startOfWeekDate.getTime()
   const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1).getTime()
   const topProductsById = new Map()
-  const status = { pending: 0, processing: 0, completed: 0, cancelled: 0 }
+  const status = Object.fromEntries(ORDER_STATUSES.map((value) => [value, 0]))
   let revenue = 0, itemsSold = 0, today = 0, week = 0, month = 0
   for (const order of orders) {
     const total = getOrderTotal(order)

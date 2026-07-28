@@ -10,6 +10,14 @@ export async function createOrder(req, res) {
   catch (error) { console.error('Create order failed:', error); serverError(res, { message: 'Không thể tạo đơn hàng lúc này.' }) }
 }
 
+export async function updateOrderStatus(req, res, id) {
+  if (!(await authenticate(req, res)) || !requireAdminOrStaff(req, res)) return
+  let body
+  try { body = await readJsonBody(req) } catch { badRequest(res, { message: 'Dữ liệu trạng thái đơn hàng không hợp lệ.' }); return }
+  try { const result = await service.updateOrderStatus(id, body.status); send(res, result.status, result.payload) }
+  catch (error) { console.error('Update order status failed:', error); serverError(res, { message: 'Không thể cập nhật trạng thái đơn hàng lúc này.' }) }
+}
+
 export async function getOrders(req, res) {
   try {
     if (!(await authenticate(req, res))) return
