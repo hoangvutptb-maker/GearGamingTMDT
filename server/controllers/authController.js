@@ -22,7 +22,7 @@ export async function login(req, res) {
 export async function logout(req, res) {
   try {
     if (!(await authenticate(req, res))) return
-    success(res, await service.logout(req.authToken))
+    success(res, await service.logout())
   } catch (error) { console.error('Logout failed:', error); serverError(res, { message: 'Không thể đăng xuất lúc này. Vui lòng thử lại.' }) }
 }
 

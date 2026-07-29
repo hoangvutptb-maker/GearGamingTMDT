@@ -4,6 +4,13 @@ function getStoredToken() {
   return typeof window === 'undefined' ? '' : localStorage.getItem('gearmax_token') || ''
 }
 
+function handleUnauthorizedRequest() {
+  if (typeof window === 'undefined') return
+  localStorage.removeItem('gearmax_current_user')
+  localStorage.removeItem('gearmax_token')
+  window.dispatchEvent(new Event('gearmax:authentication-required'))
+}
+
 async function request(path, options = {}) {
   const response = await fetch(`${API_BASE}${path}`, {
     headers: {
@@ -16,6 +23,7 @@ async function request(path, options = {}) {
 
   const payload = await response.json().catch(() => ({}))
   if (!response.ok) {
+    if (response.status === 401 && options.token) handleUnauthorizedRequest()
     throw new Error(payload.message || 'Request failed')
   }
   return payload

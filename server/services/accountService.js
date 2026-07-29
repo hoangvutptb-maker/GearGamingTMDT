@@ -39,7 +39,6 @@ export async function updateAccount(id, body) {
   if (validation.message) return { status: 400, payload: { message: validation.message } }
   if (user.role === 'admin' && validation.account.role !== 'admin' && data.users.filter((entry) => entry.role === 'admin').length === 1) return { status: 409, payload: { message: 'Không thể thay đổi vai trò của Admin cuối cùng.' } }
   Object.assign(user, validation.account)
-  if (user.status === 'locked') data.sessions = data.sessions.filter((session) => session.userId !== user.id)
   await saveDb(data)
   return { status: 200, payload: { account: toSafeAccount(user) } }
 }
@@ -52,7 +51,6 @@ export async function deleteAccount(id, currentUserId) {
   if (user.id === currentUserId) return { status: 409, payload: { message: 'Không thể xoá tài khoản đang đăng nhập.' } }
   if (user.role === 'admin' && data.users.filter((entry) => entry.role === 'admin').length === 1) return { status: 409, payload: { message: 'Không thể xoá tài khoản Admin cuối cùng.' } }
   data.users.splice(userIndex, 1)
-  data.sessions = data.sessions.filter((session) => session.userId !== user.id)
   data.carts = data.carts.filter((cart) => cart.userId !== user.id)
   await saveDb(data)
   return { status: 200, payload: { ok: true } }

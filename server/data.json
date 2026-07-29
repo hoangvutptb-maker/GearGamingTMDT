@@ -13,7 +13,7 @@
       "fullname": "Staff Gearmax",
       "phone": "0123456790",
       "email": "staff@gearmax.com",
-      "password": "staff123",
+      "password": "scrypt$zBxKiPELzk-mT42XDuiBGg$wFdIW8tQgZegRTbWm5cV9FKJgMZ4mQJDipkmU8z50lNKu_PB2UL_WvFqtCLJhuSTvC0TBJYbHmslrMmaHkgl0A",
       "role": "staff"
     },
     {
@@ -42,33 +42,6 @@
       "password": "scrypt$hLWj8BRpGTHyKgJJ9k7Vjw$qjeO-cTsOzOV6igFGgt_QSQm2jiAkzPKpEdc6f_iax16eEUya8ZnZ8n9zGAH29XNgDqIdTtFXo9Ufl5xnNpuSw",
       "role": "customer",
       "status": "active"
-    }
-  ],
-  "sessions": [
-    {
-      "token": "8d8cf1d3-29c6-4310-a105-97095b47e73d",
-      "userId": "staff-1",
-      "createdAt": "2026-07-22T12:01:50.854Z"
-    },
-    {
-      "token": "1369bbb5-7ff9-4adb-af84-1dff37583817",
-      "userId": "cf2e724e-e21e-4e69-94ea-57e9bb27a45d",
-      "createdAt": "2026-07-22T14:57:54.078Z"
-    },
-    {
-      "token": "5edbcc56-428e-4fbd-8fd2-ed40c1d80fb3",
-      "userId": "da1f257b-275b-42dc-bebf-f5d1fcfa0b6e",
-      "createdAt": "2026-07-23T00:51:14.884Z"
-    },
-    {
-      "token": "5fd261b1-2a8e-4008-bf38-1c905076eff5",
-      "userId": "ab2a3d64-0926-432a-9757-977c400352de",
-      "createdAt": "2026-07-23T00:51:47.625Z"
-    },
-    {
-      "token": "a553ebdf-6c9c-4816-8bdf-e44788b300e0",
-      "userId": "admin-1",
-      "createdAt": "2026-07-23T00:55:33.103Z"
     }
   ],
   "carts": [

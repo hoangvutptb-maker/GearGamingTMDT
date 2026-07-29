@@ -15,7 +15,7 @@ const defaultProducts = [
 ]
 
 function validateDatabase(data) {
-  const requiredCollections = ['users', 'sessions', 'carts', 'orders', 'products']
+  const requiredCollections = ['users', 'carts', 'orders', 'products']
   if (!data || typeof data !== 'object' || Array.isArray(data) || requiredCollections.some((key) => !Array.isArray(data[key]))) throw new Error('Invalid database structure')
   return data
 }
@@ -23,7 +23,7 @@ function validateDatabase(data) {
 async function ensureDb() {
   if (!existsSync(dbPath)) {
     await mkdir(__dirname, { recursive: true })
-    const initial = { users: [{ id: 'admin-1', fullname: 'Admin Gearmax', phone: '0123456789', email: 'admin@gearmax.com', password: 'admin123', role: 'admin' }, { id: 'staff-1', fullname: 'Staff Gearmax', phone: '0123456790', email: 'staff@gearmax.com', password: 'staff123', role: 'staff' }], sessions: [], carts: [], orders: [], products: defaultProducts }
+    const initial = { users: [{ id: 'admin-1', fullname: 'Admin Gearmax', phone: '0123456789', email: 'admin@gearmax.com', password: 'admin123', role: 'admin' }, { id: 'staff-1', fullname: 'Staff Gearmax', phone: '0123456790', email: 'staff@gearmax.com', password: 'staff123', role: 'staff' }], carts: [], orders: [], products: defaultProducts }
     await writeFile(dbPath, JSON.stringify(initial, null, 2))
     return initial
   }

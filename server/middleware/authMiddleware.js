@@ -1,5 +1,6 @@
 import { loadDb } from '../database.js'
 import { unauthorized, forbidden, serverError } from '../utils/response.js'
+import { verifyAccessToken } from '../services/tokenService.js'
 
 function getBearerToken(req) {
   const authorization = req.headers.authorization
@@ -14,19 +15,36 @@ export async function authenticate(req, res) {
     unauthorized(res, { message: 'Token không hợp lệ.' })
     return false
   }
+
   try {
+    const payload = verifyAccessToken(token)
+    if (!payload || typeof payload.id !== 'string' || typeof payload.role !== 'string') {
+      unauthorized(res, { message: 'Token không hợp lệ.' })
+      return false
+    }
+
     const data = await loadDb()
-    const session = data.sessions.find((entry) => entry?.token === token)
-    const user = session && data.users.find((entry) => entry?.id === session.userId)
+    const user = data.users.find((entry) => entry?.id === payload.id)
     if (!user || user.status === 'locked') {
       unauthorized(res, { message: 'Token không hợp lệ.' })
       return false
     }
-    req.user = { id: user.id, fullname: user.fullname, phone: user.phone, email: user.email, role: user.role }
-    req.authToken = token
+
+    req.user = {
+      id: user.id,
+      fullname: user.fullname,
+      phone: user.phone,
+      email: user.email,
+      role: user.role,
+    }
     return true
   } catch (error) {
-    console.error('Authentication data load failed:', error)
+    if (error.name === 'JsonWebTokenError' || error.name === 'TokenExpiredError') {
+      unauthorized(res, { message: 'Token không hợp lệ.' })
+      return false
+    }
+
+    console.error('Authentication failed:', error)
     serverError(res, { message: 'Không thể xác thực lúc này. Vui lòng thử lại.' })
     return false
   }

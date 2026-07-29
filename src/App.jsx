@@ -1222,6 +1222,20 @@ function App() {
   }, [])
 
   useEffect(() => {
+    const requireAuthentication = () => {
+      setCurrentUser(null)
+      setCartItems([])
+      setOrders([])
+      setShowAccount(false)
+      setIsCartOpen(false)
+      setAuthMode('login')
+    }
+
+    window.addEventListener('gearmax:authentication-required', requireAuthentication)
+    return () => window.removeEventListener('gearmax:authentication-required', requireAuthentication)
+  }, [])
+
+  useEffect(() => {
     let isCurrent = true
 
     const loadProducts = () => {

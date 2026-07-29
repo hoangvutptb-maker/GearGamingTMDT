@@ -2,6 +2,7 @@ import { randomUUID, randomBytes, scrypt, timingSafeEqual } from 'node:crypto'
 import { promisify } from 'node:util'
 import { loadDb, saveDb } from '../database.js'
 import { getTrimmedString, validateEmail, validatePhone, validatePassword, validateFullname } from '../utils/validators.js'
+import { signAccessToken } from './tokenService.js'
 
 const scryptAsync = promisify(scrypt)
 const passwordHashPrefix = 'scrypt'
@@ -48,11 +49,9 @@ export async function register(body) {
   if (!validateFullname(fullname)) return { status: 400, payload: { message: 'Họ và tên không hợp lệ.' } }
   if (data.users.some((user) => typeof user.email === 'string' && user.email.toLowerCase() === email)) return { status: 409, payload: { message: 'Email này đã được đăng ký.' } }
   const user = { id: randomUUID(), fullname, phone, email, password: await hashPassword(password), role: 'customer' }
-  const token = randomUUID()
   data.users.push(user)
-  data.sessions.push({ token, userId: user.id, createdAt: new Date().toISOString() })
   await saveDb(data)
-  return { status: 201, payload: { user: safeUser(user), token } }
+  return { status: 201, payload: { user: safeUser(user), token: signAccessToken(user) } }
 }
 
 export async function login(body) {
@@ -65,18 +64,12 @@ export async function login(body) {
   const user = data.users.find((entry) => typeof entry.email === 'string' && entry.email.toLowerCase() === email)
   if (!user || !(await verifyPassword(password, user.password))) return { status: 401, payload: { message: 'Email hoặc mật khẩu không đúng.' } }
   if (user.status === 'locked') return { status: 403, payload: { message: 'Tài khoản đã bị khóa.' } }
-  const token = randomUUID()
   if (!isScryptHash(user.password)) user.password = await hashPassword(password)
-  data.sessions = data.sessions.filter((session) => session.userId !== user.id)
-  data.sessions.push({ token, userId: user.id, createdAt: new Date().toISOString() })
   await saveDb(data)
-  return { status: 200, payload: { user: safeUser(user), token } }
+  return { status: 200, payload: { user: safeUser(user), token: signAccessToken(user) } }
 }
 
-export async function logout(token) {
-  const data = await loadDb()
-  data.sessions = data.sessions.filter((session) => session.token !== token)
-  await saveDb(data)
+export async function logout() {
   return { ok: true }
 }
 
