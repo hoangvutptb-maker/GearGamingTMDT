@@ -5,6 +5,7 @@ import { formatOrderAmount, formatOrderDate, getOrderStatusInfo } from './utils/
 
 export default function AdminDashboard() {
   const [dashboard, setDashboard] = useState(null)
+  const [chartMode, setChartMode] = useState('day')
 
   useEffect(() => {
     let isCurrent = true
@@ -104,6 +105,15 @@ export default function AdminDashboard() {
       color: 'red',
     },
   ]
+  const chartData = dashboard?.charts?.[chartMode] || []
+  const chartMax = Math.max(1, ...chartData.map((item) => item.revenue))
+  const chartPoints = chartData.map((item, index) => ({
+    ...item,
+    x: chartData.length === 1 ? 500 : 30 + index * (940 / Math.max(1, chartData.length - 1)),
+    y: 28 + (1 - item.revenue / chartMax) * 154,
+  }))
+  const chartLine = chartPoints.map((point, index) => `${index === 0 ? 'M' : 'L'} ${point.x} ${point.y}`).join(' ')
+  const chartArea = chartPoints.length ? `${chartLine} L ${chartPoints.at(-1).x} 188 L ${chartPoints[0].x} 188 Z` : ''
 
   return (
     <div className="admin-dashboard">
@@ -124,6 +134,30 @@ export default function AdminDashboard() {
           )
         })}
       </div>
+
+      <section className="dashboard-chart-card">
+        <div className="section-header">
+          <div><h2>Doanh thu & đơn hàng</h2><p>Theo dõi xu hướng bán hàng theo từng giai đoạn.</p></div>
+          <div className="chart-tabs">
+            {[['day', 'Ngày'], ['week', 'Tuần'], ['month', 'Tháng']].map(([value, label]) => <button key={value} className={chartMode === value ? 'active' : ''} onClick={() => setChartMode(value)}>{label}</button>)}
+          </div>
+        </div>
+        <div className="sales-chart stock-chart">
+          {chartPoints.length > 0 ? <svg viewBox="0 0 1000 230" role="img" aria-label="Biểu đồ xu hướng doanh thu">
+            <defs><linearGradient id="revenueArea" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#0aa8f2" stopOpacity=".34" /><stop offset="100%" stopColor="#0aa8f2" stopOpacity=".02" /></linearGradient></defs>
+            {[28, 68, 108, 148, 188].map((y) => <line key={y} className="stock-grid-line" x1="30" x2="970" y1={y} y2={y} />)}
+            <path className="stock-area" d={chartArea} />
+            <path className="stock-line" d={chartLine} />
+            {chartPoints.map((point) => <g className="stock-point" key={point.label}>
+              <title>{`${point.orders} đơn · ${formatOrderAmount(point.revenue, { currency: true })}`}</title>
+              <line className="stock-guide" x1={point.x} x2={point.x} y1={point.y} y2="188" />
+              <circle cx={point.x} cy={point.y} r="5" />
+              <text className="stock-order-label" x={point.x} y={Math.max(16, point.y - 12)} textAnchor="middle">{point.orders} đơn</text>
+              <text className="stock-axis-label" x={point.x} y="215" textAnchor="middle">{point.label}</text>
+            </g>)}
+          </svg> : <div className="stock-chart-empty">Chưa có dữ liệu doanh thu.</div>}
+        </div>
+      </section>
 
       <div className="recent-orders">
         <div className="section-header">

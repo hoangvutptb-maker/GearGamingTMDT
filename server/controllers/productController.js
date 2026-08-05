@@ -5,8 +5,16 @@ import { send, success, badRequest, serverError, readJsonBody } from '../utils/r
 const authorize = async (req, res) => await authenticate(req, res) && requireAdminOrStaff(req, res)
 
 export async function getProducts(req, res) {
-  try { success(res, { products: await service.getProducts() }) }
-  catch (error) { console.error('Get products failed:', error); serverError(res, { message: 'Không thể tải sản phẩm lúc này.' }) }
+  try {
+    const authHeader = req.headers.authorization
+    if (typeof authHeader === 'string' && authHeader.trim()) {
+      if (!(await authenticate(req, res))) return
+    }
+    success(res, { products: await service.getProducts() })
+  } catch (error) {
+    console.error('Get products failed:', error)
+    serverError(res, { message: 'Không thể tải sản phẩm lúc này.' })
+  }
 }
 
 export async function createProduct(req, res) {

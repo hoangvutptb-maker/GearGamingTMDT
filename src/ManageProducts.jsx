@@ -9,6 +9,7 @@ function normalizeProduct(product) {
     price: Number(String(product.price || '').replace(/[^\d]/g, '')) || 0,
     stock: Number.isInteger(product.stock) ? product.stock : 0,
     status: product.status === 'hidden' ? 'hidden' : 'active',
+    flashSale: product.flashSale === true,
     image: product.image || '',
     specs: product.specs || {},
   }
@@ -27,6 +28,7 @@ export default function ManageProducts({ onProductsChanged }) {
     price: '',
     stock: '',
     status: 'active',
+    flashSale: false,
     image: '',
     specs: { cpu: '', gpu: '', ram: '' },
   })
@@ -58,6 +60,7 @@ export default function ManageProducts({ onProductsChanged }) {
       price: '',
       stock: '',
       status: 'active',
+      flashSale: false,
       image: '',
       specs: {},
     })
@@ -71,10 +74,10 @@ export default function ManageProducts({ onProductsChanged }) {
   }
 
   const handleInputChange = (event) => {
-    const { name, value } = event.target
+    const { name, value, type, checked } = event.target
     setFormData((current) => ({
       ...current,
-      [name]: value,
+      [name]: type === 'checkbox' ? checked : value,
     }))
   }
 
@@ -140,6 +143,7 @@ export default function ManageProducts({ onProductsChanged }) {
               <th>Giá (VNĐ)</th>
               <th>Tồn kho</th>
               <th>Trạng thái</th>
+              <th>Flash Sale</th>
               <th>Hành động</th>
             </tr>
           </thead>
@@ -161,6 +165,11 @@ export default function ManageProducts({ onProductsChanged }) {
                 <td>
                   <span className={`status-badge ${product.status}`}>
                     {product.status === 'active' ? 'Hiển thị' : 'Ẩn'}
+                  </span>
+                </td>
+                <td>
+                  <span className={`flash-sale-badge ${product.flashSale ? 'enabled' : ''}`}>
+                    {product.flashSale ? 'Đang chạy' : 'Không'}
                   </span>
                 </td>
                 <td className="product-actions">
@@ -274,6 +283,19 @@ export default function ManageProducts({ onProductsChanged }) {
                   placeholder="Nhập URL hình ảnh"
                 />
               </div>
+
+              <label className="flash-sale-control">
+                <input
+                  type="checkbox"
+                  name="flashSale"
+                  checked={formData.flashSale}
+                  onChange={handleInputChange}
+                />
+                <span>
+                  <strong>Flash Sale</strong>
+                  <small>Hiển thị sản phẩm trong khu Deal gấp rút trên trang chủ</small>
+                </span>
+              </label>
 
               <div className="form-actions">
                 <button type="submit" className="btn-save">Lưu sản phẩm</button>

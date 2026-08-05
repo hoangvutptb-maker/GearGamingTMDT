@@ -3,7 +3,24 @@ import { loadDb, saveDb } from '../database.js'
 import { hashPassword } from './authService.js'
 import { getTrimmedString, validateAccountValues } from '../utils/validators.js'
 
-const toSafeAccount = (user) => ({ id: user.id, fullname: user.fullname, phone: user.phone, email: user.email, role: user.role, status: user.status || 'active' })
+function getMembership(totalSpent) {
+  if (totalSpent >= 100000000) return { key: 'diamond', label: 'Kim Cương', nextThreshold: null }
+  if (totalSpent >= 10000000) return { key: 'gold', label: 'Vàng', nextThreshold: 100000000 }
+  return { key: 'silver', label: 'Bạc', nextThreshold: 10000000 }
+}
+
+const toSafeAccount = (user, totalSpent = 0) => ({ id: user.id, fullname: user.fullname, phone: user.phone, email: user.email, role: user.role, status: user.status || 'active', totalSpent, membership: getMembership(totalSpent) })
+
+function getCompletedSpendingByUser(orders) {
+  const spending = new Map()
+  for (const order of orders) {
+    if (order.status !== 'completed' || typeof order.userId !== 'string') continue
+    const total = Number(order.total)
+    if (!Number.isSafeInteger(total) || total < 0) continue
+    spending.set(order.userId, (spending.get(order.userId) || 0) + total)
+  }
+  return spending
+}
 
 function getAccountUpdate(user, body) {
   const account = { email: user.email, fullname: body.fullname === undefined ? user.fullname : getTrimmedString(body.fullname).replace(/\s+/g, ' '), phone: body.phone === undefined ? user.phone : getTrimmedString(body.phone), role: body.role === undefined ? user.role : getTrimmedString(body.role), status: body.status === undefined ? user.status || 'active' : getTrimmedString(body.status), password: user.password }
@@ -11,12 +28,16 @@ function getAccountUpdate(user, body) {
 }
 
 export async function getAccounts() {
-  return (await loadDb()).users.map(toSafeAccount)
+  const data = await loadDb()
+  const spending = getCompletedSpendingByUser(data.orders)
+  return data.users.map((user) => toSafeAccount(user, spending.get(user.id) || 0))
 }
 
 export async function getAccount(id) {
-  const user = (await loadDb()).users.find((entry) => entry.id === id)
-  return user ? { status: 200, payload: { account: toSafeAccount(user) } } : { status: 404, payload: { message: 'Không tìm thấy tài khoản.' } }
+  const data = await loadDb()
+  const user = data.users.find((entry) => entry.id === id)
+  const spending = getCompletedSpendingByUser(data.orders)
+  return user ? { status: 200, payload: { account: toSafeAccount(user, spending.get(user.id) || 0) } } : { status: 404, payload: { message: 'Không tìm thấy tài khoản.' } }
 }
 
 export async function createAccount(body) {

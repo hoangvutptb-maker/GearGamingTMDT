@@ -4,9 +4,12 @@ import { cartRoutes } from './cartRoutes.js'
 import { orderRoutes } from './orderRoutes.js'
 import { accountRoutes } from './accountRoutes.js'
 import { dashboardRoutes } from './dashboardRoutes.js'
+import { voucherRoutes } from './voucherRoutes.js'
+import { ticketRoutes } from './ticketRoutes.js'
+import { sepayRoutes } from './sepayRoutes.js'
 import { send } from '../utils/response.js'
 
-const routes = [authRoutes, productRoutes, cartRoutes, orderRoutes, accountRoutes, dashboardRoutes]
+const routes = [sepayRoutes, authRoutes, productRoutes, cartRoutes, orderRoutes, accountRoutes, dashboardRoutes, voucherRoutes, ticketRoutes]
 
 export async function handleRequest(req, res) {
   if (req.method === 'OPTIONS') {

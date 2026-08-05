@@ -2,8 +2,40 @@ import { randomUUID } from 'node:crypto'
 import { loadDb, saveDb } from '../database.js'
 import { getTrimmedString, parseProductPrice } from '../utils/validators.js'
 import { isOrderStatus, ORDER_STATUSES } from '../utils/orderStatus.js'
+import { calculateVoucher } from './voucherService.js'
 
 export const orderStatuses = ORDER_STATUSES
+
+function createBankPayment(order) {
+  if (order.paymentMethod !== 'bank') return null
+
+  const bank = getTrimmedString(process.env.SEPAY_BANK_CODE)
+  const accountNumber = getTrimmedString(process.env.SEPAY_ACCOUNT_NUMBER)
+  const accountHolder = getTrimmedString(process.env.SEPAY_ACCOUNT_HOLDER)
+  if (!bank || !accountNumber) return { configured: false }
+
+  const transferContent = `GEARMAX${order.id.replaceAll('-', '').slice(0, 10).toUpperCase()}`
+  const params = new URLSearchParams({
+    acc: accountNumber,
+    bank,
+    amount: String(order.total),
+    des: transferContent,
+    template: 'compact',
+    showinfo: 'true',
+  })
+  if (accountHolder) params.set('holder', accountHolder)
+  params.set('store', 'GEARMAX')
+
+  return {
+    configured: true,
+    bank,
+    accountNumber,
+    accountHolder,
+    transferContent,
+    qrUrl: `https://vietqr.app/img?${params.toString()}`,
+    status: 'unpaid',
+  }
+}
 
 function createOrderLines(cartItems, products) {
   if (!Array.isArray(cartItems) || cartItems.length === 0) return { message: 'Giỏ hàng đang trống.' }
@@ -40,8 +72,19 @@ export async function createOrder(user, body) {
   const calculation = createOrderLines(cart.items, data.products)
   if (calculation.conflict) return { status: 409, payload: { message: 'Sản phẩm không đủ tồn kho.' } }
   if (calculation.message) return { status: 400, payload: { message: calculation.message } }
+  let voucherResult = null
+  if (getTrimmedString(body.voucherCode)) {
+    voucherResult = calculateVoucher(data.vouchers, body.voucherCode, calculation.total)
+    if (voucherResult.status !== 200) return voucherResult
+  }
   for (const line of calculation.lines) data.products.find((entry) => entry.id === line.productId).stock -= line.quantity
-  const order = { id: randomUUID(), userId: user.id, fullname: getTrimmedString(body.fullname) || user.fullname, phone: getTrimmedString(body.phone) || user.phone || '', address: getTrimmedString(body.address), paymentMethod: getTrimmedString(body.paymentMethod) || 'cod', items: calculation.lines, total: calculation.total, createdAt: new Date().toISOString(), status: 'pending' }
+  const voucher = voucherResult?.payload
+  if (voucher) {
+    const usedVoucher = data.vouchers.find((item) => item.id === voucher.voucher.id)
+    usedVoucher.used = Number(usedVoucher.used || 0) + 1
+  }
+  const order = { id: randomUUID(), userId: user.id, fullname: getTrimmedString(body.fullname) || user.fullname, phone: getTrimmedString(body.phone) || user.phone || '', address: getTrimmedString(body.address), paymentMethod: getTrimmedString(body.paymentMethod) || 'cod', items: calculation.lines, subtotal: calculation.total, discount: voucher?.discount || 0, ...(voucher ? { voucherCode: voucher.voucher.code } : {}), total: voucher?.total ?? calculation.total, createdAt: new Date().toISOString(), status: 'pending' }
+  order.payment = createBankPayment(order)
   data.orders.push(order)
   data.carts = data.carts.filter((entry) => entry.userId !== user.id)
   await saveDb(data)
@@ -56,12 +99,73 @@ export async function getOrders(user) {
   return orders.map((order) => ({ ...order, email: order.email || emailsByUserId.get(order.userId) || '' }))
 }
 
+function cancelAndRestock(order, data, cancelledBy) {
+  if (order.status !== 'cancelled') {
+    for (const item of order.items || []) {
+      const product = data.products.find((entry) => entry.id === (item.productId ?? item.id))
+      if (product && Number.isSafeInteger(item.quantity) && item.quantity > 0) product.stock += item.quantity
+    }
+  }
+  return {
+    ...order,
+    status: 'cancelled',
+    cancelRequested: false,
+    cancelledAt: new Date().toISOString(),
+    cancelledBy,
+  }
+}
+
+export async function cancelOrder(user, id) {
+  const data = await loadDb()
+  const orderIndex = data.orders.findIndex((order) => order.id === id && order.userId === user.id)
+  if (orderIndex === -1) return { status: 404, payload: { message: 'Không tìm thấy đơn hàng.' } }
+  const current = data.orders[orderIndex]
+  if (current.status === 'cancelled') return { status: 409, payload: { message: 'Đơn hàng đã được hủy.' } }
+  if (current.status === 'completed') return { status: 409, payload: { message: 'Đơn hàng đã hoàn thành và không thể hủy.' } }
+
+  if (current.status === 'shipping') {
+    const order = {
+      ...current,
+      cancelRequested: true,
+      cancelRequestedAt: new Date().toISOString(),
+    }
+    data.orders[orderIndex] = order
+    await saveDb(data)
+    return { status: 200, payload: { order, cancellation: 'requested' } }
+  }
+
+  const order = cancelAndRestock(current, data, 'customer')
+  data.orders[orderIndex] = order
+  await saveDb(data)
+  return { status: 200, payload: { order, cancellation: 'cancelled' } }
+}
+
+export async function resolveCancelRequest(id, decision) {
+  if (!['approve', 'reject'].includes(decision)) return { status: 400, payload: { message: 'Lựa chọn xử lý không hợp lệ.' } }
+  const data = await loadDb()
+  const orderIndex = data.orders.findIndex((order) => order.id === id)
+  if (orderIndex === -1) return { status: 404, payload: { message: 'Không tìm thấy đơn hàng.' } }
+  const current = data.orders[orderIndex]
+  if (!current.cancelRequested) return { status: 409, payload: { message: 'Đơn hàng không có yêu cầu hủy đang chờ.' } }
+
+  const order = decision === 'approve'
+    ? cancelAndRestock(current, data, 'manager')
+    : { ...current, cancelRequested: false, cancelRequestRejectedAt: new Date().toISOString() }
+  data.orders[orderIndex] = order
+  await saveDb(data)
+  return { status: 200, payload: { order } }
+}
+
 export async function updateOrderStatus(id, status) {
   if (!isOrderStatus(status)) return { status: 400, payload: { message: 'Trạng thái đơn hàng không hợp lệ.' } }
   const data = await loadDb()
   const orderIndex = data.orders.findIndex((order) => order.id === id)
   if (orderIndex === -1) return { status: 404, payload: { message: 'Không tìm thấy đơn hàng.' } }
-  const order = { ...data.orders[orderIndex], status }
+  const current = data.orders[orderIndex]
+  if (current.status === 'cancelled' && status !== 'cancelled') return { status: 409, payload: { message: 'Đơn hàng đã hủy không thể mở lại.' } }
+  const order = status === 'cancelled'
+    ? cancelAndRestock(current, data, 'manager')
+    : { ...current, status }
   data.orders[orderIndex] = order
   await saveDb(data)
   return { status: 200, payload: { order } }

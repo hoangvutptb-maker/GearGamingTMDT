@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useState } from 'react'
-import { Plus, Lock, Unlock, X } from 'lucide-react'
+import { Plus, Lock, Unlock, X, Gem, Medal, Crown, WalletCards } from 'lucide-react'
 import { createAccount, getAccounts, updateAccount } from './lib/api'
 
 export default function AccountManagement() {
   const [accounts, setAccounts] = useState([])
   const [showForm, setShowForm] = useState(false)
   const [formData, setFormData] = useState({ fullname: '', phone: '', email: '', password: '' })
+  const [memberFilter, setMemberFilter] = useState('all')
 
   const loadAccounts = useCallback(async () => {
     try {
@@ -57,6 +58,15 @@ export default function AccountManagement() {
     }
   }
 
+  const customers = accounts.filter((account) => account.role === 'customer')
+  const visibleAccounts = memberFilter === 'all' ? accounts : accounts.filter((account) => account.role === 'customer' && account.membership?.key === memberFilter)
+  const totalCustomerSpent = customers.reduce((sum, account) => sum + Number(account.totalSpent || 0), 0)
+  const tierCards = [
+    { key: 'silver', label: 'Hạng Bạc', threshold: 'Hạng mặc định', icon: Medal },
+    { key: 'gold', label: 'Hạng Vàng', threshold: 'Từ 10 triệu', icon: Crown },
+    { key: 'diamond', label: 'Kim Cương', threshold: 'Từ 100 triệu', icon: Gem },
+  ]
+
   return (
     <div className="manage-accounts">
       <div className="products-header">
@@ -72,6 +82,24 @@ export default function AccountManagement() {
         </button>
       </div>
 
+      <section className="member-admin-overview">
+        <article className="member-total-card">
+          <WalletCards size={26} />
+          <div><span>Tổng chi khách hàng</span><strong>{totalCustomerSpent.toLocaleString('vi-VN')}đ</strong><small>{customers.length} khách hàng</small></div>
+        </article>
+        {tierCards.map(({ key, label, threshold, icon: Icon }) => {
+          const members = customers.filter((account) => account.membership?.key === key)
+          return <button type="button" key={key} className={`member-tier-card ${key} ${memberFilter === key ? 'active' : ''}`} onClick={() => setMemberFilter((current) => current === key ? 'all' : key)}>
+            <Icon size={24} /><div><span>{label}</span><strong>{members.length} thành viên</strong><small>{threshold}</small></div>
+          </button>
+        })}
+      </section>
+
+      <div className="member-filter-row">
+        <strong>Phân hạng thành viên</strong>
+        <div>{[['all', 'Tất cả'], ['silver', 'Bạc'], ['gold', 'Vàng'], ['diamond', 'Kim Cương']].map(([key, label]) => <button type="button" key={key} className={memberFilter === key ? 'active' : ''} onClick={() => setMemberFilter(key)}>{label}</button>)}</div>
+      </div>
+
       <div className="products-table-wrapper">
         <table className="products-table">
           <thead>
@@ -80,17 +108,21 @@ export default function AccountManagement() {
               <th>Họ và tên</th>
               <th>Email</th>
               <th>Vai trò</th>
+              <th>Hạng thành viên</th>
+              <th>Tổng chi</th>
               <th>Trạng thái</th>
               <th>Hành động</th>
             </tr>
           </thead>
           <tbody>
-            {accounts.map((account) => (
+            {visibleAccounts.map((account) => (
               <tr key={account.id}>
                 <td className="product-id">#{account.id}</td>
                 <td className="product-name">{account.fullname}</td>
                 <td>{account.email}</td>
                 <td>{account.role === 'admin' ? 'Admin' : account.role === 'staff' ? 'Staff' : 'User'}</td>
+                <td>{account.role === 'customer' ? <span className={`admin-member-badge ${account.membership?.key || 'silver'}`}>{account.membership?.label || 'Bạc'}</span> : <span className="not-applicable">—</span>}</td>
+                <td className="account-spending">{account.role === 'customer' ? `${Number(account.totalSpent || 0).toLocaleString('vi-VN')}đ` : '—'}</td>
                 <td>
                   <span className={`status-badge ${account.status === 'active' ? 'active' : 'hidden'}`}>
                     {account.status === 'active' ? 'Đang hoạt động' : 'Bị khóa'}

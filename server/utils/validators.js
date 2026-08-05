@@ -33,7 +33,7 @@ export function validateProductInput(body) {
   if (!category) return { message: 'Danh mục sản phẩm là bắt buộc.' }
   if (price === null) return { message: 'Giá sản phẩm phải là số nguyên dương hợp lệ.' }
   if (stock === null) return { message: 'Tồn kho phải là số nguyên không âm.' }
-  return { product: { name, category, price: `${price.toLocaleString('vi-VN')}đ`, stock, status: body.status === 'hidden' ? 'hidden' : 'active', image: getTrimmedString(body.image), specs: body.specs && typeof body.specs === 'object' && !Array.isArray(body.specs) ? body.specs : {} } }
+  return { product: { name, category, price: `${price.toLocaleString('vi-VN')}đ`, stock, status: body.status === 'hidden' ? 'hidden' : 'active', flashSale: body.flashSale === true, image: getTrimmedString(body.image), specs: body.specs && typeof body.specs === 'object' && !Array.isArray(body.specs) ? body.specs : {} } }
 }
 
 const accountRoles = ['admin', 'staff', 'customer']

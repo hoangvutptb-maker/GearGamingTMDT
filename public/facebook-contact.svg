@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-labelledby="title">
+  <title id="title">Facebook</title>
+  <circle cx="32" cy="32" r="32" fill="#1688ee"/>
+  <path d="M36.7 20.5h5.8v-8.2c-1-.1-4.4-.4-8.4-.4-8.3 0-14 5.1-14 14.4v8H11v9.2h9.1V64h11.2V43.5h8.8l1.4-9.2H31.3v-7.1c0-2.7.7-6.7 5.4-6.7z" fill="#fff"/>
+</svg>

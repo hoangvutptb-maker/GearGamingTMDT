@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 300" role="img" aria-labelledby="title desc">
+  <title id="title">Đã thông báo Bộ Công Thương</title>
+  <desc id="desc">Biểu trưng thông báo website với Bộ Công Thương</desc>
+  <rect x="185" y="60" width="615" height="182" rx="29" fill="#078ac8"/>
+  <circle cx="150" cy="150" r="148" fill="#fff" stroke="#078ac8" stroke-width="1"/>
+  <circle cx="150" cy="150" r="116" fill="#078ac8"/>
+  <path d="M74 160 127 213 226 114" fill="none" stroke="#fff" stroke-width="28" stroke-linecap="round" stroke-linejoin="round"/>
+  <path id="arc" d="M67 134a88 88 0 0 1 166-22" fill="none"/>
+  <text fill="#fff" font-family="Arial,Helvetica,sans-serif" font-size="22" font-weight="700" letter-spacing="1.5"><textPath href="#arc" startOffset="8%">ONLINE.GOV.VN</textPath></text>
+  <text x="330" y="148" fill="#fff" font-family="Arial,Helvetica,sans-serif" font-size="58" font-weight="800" textLength="435" lengthAdjust="spacingAndGlyphs">ĐÃ THÔNG BÁO</text>
+  <line x1="330" y1="166" x2="765" y2="166" stroke="#fff" stroke-width="4"/>
+  <text x="547" y="224" fill="#fff" font-family="Arial,Helvetica,sans-serif" font-size="48" text-anchor="middle">BỘ CÔNG THƯƠNG</text>
+</svg>

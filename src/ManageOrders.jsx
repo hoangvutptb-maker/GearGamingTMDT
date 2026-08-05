@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { X } from 'lucide-react'
-import { getOrders, updateOrderStatus } from './lib/api'
+import { getOrders, resolveOrderCancelRequest, subscribeToOrderUpdates, updateOrderStatus } from './lib/api'
 import {
   formatOrderAmount,
   formatOrderDate,
@@ -44,10 +44,14 @@ export default function ManageOrders() {
   useEffect(() => {
     isMounted.current = true
     void Promise.resolve().then(loadOrders)
+    const unsubscribe = subscribeToOrderUpdates(() => { void loadOrders() })
+    const fallbackTimer = window.setInterval(loadOrders, 30000)
     window.addEventListener('focus', loadOrders)
 
     return () => {
       isMounted.current = false
+      unsubscribe()
+      window.clearInterval(fallbackTimer)
       window.removeEventListener('focus', loadOrders)
     }
   }, [loadOrders])
@@ -58,6 +62,19 @@ export default function ManageOrders() {
       await updateOrderStatus(id, status)
       const nextOrders = await loadOrders()
       setSelectedOrder((current) => current?.id === id ? nextOrders.find((order) => order.id === id) || current : current)
+    } catch (error) {
+      alert(error.message)
+    } finally {
+      setUpdatingOrderId(null)
+    }
+  }
+
+  const handleCancelRequest = async (id, decision) => {
+    try {
+      setUpdatingOrderId(id)
+      await resolveOrderCancelRequest(id, decision)
+      const nextOrders = await loadOrders()
+      setSelectedOrder((current) => current?.id === id ? nextOrders.find((order) => order.id === id) || null : current)
     } catch (error) {
       alert(error.message)
     } finally {
@@ -178,6 +195,7 @@ export default function ManageOrders() {
                     </div>
                   </td>
                   <td>
+                    {order.cancelRequested && <div className="cancel-request-note">Khách yêu cầu hủy</div>}
                     <button
                       className="btn-view"
                       onClick={() => { setSelectedOrder(order); setCopyMessage('') }}
@@ -185,6 +203,12 @@ export default function ManageOrders() {
                     >
                       Xem chi tiết
                     </button>
+                    {order.cancelRequested && (
+                      <div className="cancel-request-actions">
+                        <button type="button" disabled={updatingOrderId === order.id} onClick={() => { void handleCancelRequest(order.id, 'approve') }}>Xác nhận hủy</button>
+                        <button type="button" disabled={updatingOrderId === order.id} onClick={() => { void handleCancelRequest(order.id, 'reject') }}>Từ chối</button>
+                      </div>
+                    )}
                   </td>
                 </tr>
               )
@@ -213,6 +237,16 @@ export default function ManageOrders() {
             </div>
 
             <div className="order-details">
+              {selectedOrder.cancelRequested && (
+                <div className="cancel-request-alert">
+                  <strong>Khách yêu cầu hủy</strong>
+                  <span>Yêu cầu này cần được admin hoặc staff xác nhận.</span>
+                  <div className="cancel-request-actions">
+                    <button type="button" disabled={updatingOrderId === selectedOrder.id} onClick={() => { void handleCancelRequest(selectedOrder.id, 'approve') }}>Xác nhận hủy</button>
+                    <button type="button" disabled={updatingOrderId === selectedOrder.id} onClick={() => { void handleCancelRequest(selectedOrder.id, 'reject') }}>Từ chối yêu cầu</button>
+                  </div>
+                </div>
+              )}
               <div className="details-section">
                 <h4>Thông tin giao hàng</h4>
                 <div className="details-grid">

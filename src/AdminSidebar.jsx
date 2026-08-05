@@ -1,4 +1,4 @@
-import { LayoutDashboard, Gamepad2, ShoppingBag, Users } from 'lucide-react'
+import { LayoutDashboard, Gamepad2, ShoppingBag, Users, TicketPercent, MessagesSquare } from 'lucide-react'
 
 /**
  * AdminSidebar - Thanh điều hướng bên trái
@@ -33,16 +33,25 @@ export default function AdminSidebar({ activeTab, onTabChange, currentUser }) {
       icon: Users,
       visible: isAdmin,
     },
+    {
+      id: 'vouchers',
+      label: 'Voucher',
+      icon: TicketPercent,
+      visible: isAdmin || isStaff,
+    },
+    {
+      id: 'tickets',
+      label: 'Ticket hỗ trợ',
+      icon: MessagesSquare,
+      visible: isAdmin || isStaff,
+    },
   ].filter((item) => item.visible)
 
   return (
     <aside className="admin-sidebar">
       <div className="sidebar-brand">
-        <span className="logo-triangle">G</span>
-        <div>
-          <strong>GEARMAX</strong>
-          <small>Admin Panel</small>
-        </div>
+        <div className="sidebar-brand-logo"><img src="/gearmax-logo.png" alt="GearMax" /></div>
+        <small>Admin Panel</small>
       </div>
 
       <nav className="sidebar-menu">

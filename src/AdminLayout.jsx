@@ -5,6 +5,8 @@ import AdminDashboard from './AdminDashboard'
 import ManageProducts from './ManageProducts'
 import ManageOrders from './ManageOrders'
 import ManageAccounts from './ManageAccounts'
+import ManageVouchers from './ManageVouchers'
+import ManageTickets from './ManageTickets'
 
 /**
  * AdminLayout - Khung bố cục chính của Admin Dashboard
@@ -28,6 +30,10 @@ export default function AdminLayout({ currentUser, onLogout, onProductsChanged }
         return <ManageOrders />
       case 'accounts':
         return <ManageAccounts />
+      case 'vouchers':
+        return <ManageVouchers />
+      case 'tickets':
+        return <ManageTickets />
       default:
         return <AdminDashboard />
     }
